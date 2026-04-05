@@ -1,0 +1,148 @@
+.wrapper {
+  position: sticky;
+  top: 1rem;
+  z-index: 10;
+  margin-bottom: 2rem;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 1.5rem;
+  border-radius: 20px 20px 0 0;
+  border: 1px solid var(--glass-border);
+  border-bottom: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 140px;
+}
+
+.filterGroup label {
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+  color: #9ca3af;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.filterGroup select {
+  padding: 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 0.9rem;
+  color: #f3f4f6;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+
+.filterGroup select:focus,
+.filterGroup select:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.filterGroup select option {
+  background: #1f2937;
+  color: white;
+}
+
+.resetBtn {
+  padding: 0.8rem 1.5rem;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f3f4f6;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  height: 44px;
+  transition: all 0.2s;
+}
+
+.resetBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.groupBar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(15, 15, 25, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 0.8rem 1.5rem;
+  border-radius: 0 0 20px 20px;
+  border: 1px solid var(--glass-border);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  flex-wrap: wrap;
+}
+
+.groupLabel {
+  font-size: 0.8rem;
+  color: #6b7280;
+  letter-spacing: 1px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.groupBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.groupBtn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: transparent;
+  color: #9ca3af;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.groupBtn:hover {
+  background: rgba(255,255,255,0.08);
+  color: #f3f4f6;
+}
+
+.groupBtnActive {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: rgba(168, 85, 247, 0.6);
+  color: #e879f9;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+}
+
+@media (max-width: 700px) {
+  .wrapper {
+    position: relative;
+    top: 0;
+  }
+  .bar {
+    gap: 1rem;
+  }
+  .filterGroup {
+    min-width: 45%;
+  }
+  .resetBtn {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+}

@@ -1,0 +1,189 @@
+.stats {
+  text-align: right;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  color: #9ca3af;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Grouped layout */
+.section {
+  margin-bottom: 3rem;
+  animation: fadeIn 0.4s ease;
+}
+
+.sectionHeader {
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid;
+  background: rgba(255,255,255,0.03);
+  border-radius: 0 16px 16px 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.sectionHeader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+}
+
+.sectionSubtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #9ca3af;
+  flex: 1;
+}
+
+.sectionCount {
+  font-size: 0.8rem;
+  color: #6b7280;
+  background: rgba(255,255,255,0.05);
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.08);
+  white-space: nowrap;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ══ Timeline layout ══ */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.timelineSection {
+  display: flex;
+  gap: 1.5rem;
+  animation: fadeIn 0.4s ease;
+}
+
+.timelineMarker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 1.6rem;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.timelineDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow: 0 0 10px #a855f7;
+  flex-shrink: 0;
+}
+
+.timelineLine {
+  flex: 1;
+  width: 2px;
+  background: linear-gradient(to bottom, #a855f7, rgba(168, 85, 247, 0.15));
+  margin-top: 6px;
+  min-height: 40px;
+}
+
+.timelineContent {
+  flex: 1;
+  padding-bottom: 2.5rem;
+}
+
+.timelineDate {
+  font-size: 0.75rem;
+  color: #a855f7;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  font-family: 'Inter', monospace;
+}
+
+/* ══ Geographic selector ══ */
+.geoSelector {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.geoBtn {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 1.2rem 1rem;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: inherit;
+}
+
+.geoBtn:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(255,255,255,0.18);
+  transform: translateY(-2px);
+}
+
+.geoBtnActive {
+  background: color-mix(in srgb, var(--geo-color) 15%, transparent);
+  border-color: var(--geo-color);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--geo-color) 25%, transparent);
+}
+
+.geoFlag {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.geoName {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f3f4f6;
+  letter-spacing: 1px;
+}
+
+.geoDesc {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  text-align: center;
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  .stats { text-align: center; }
+  .sectionHeader { flex-direction: column; gap: 0.5rem; }
+  .timelineSection { gap: 0.8rem; }
+  .geoSelector { gap: 0.5rem; }
+  .geoBtn { min-width: 45%; }
+}
