@@ -1,117 +1,191 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './ArchetypeModal.module.css';
-import { generateDescription, generateKeywords, generateHistory, getConnections, generateSymbolicTitle } from '../utils/textGenerator';
+import { generateDescription, generateKeywords, generateHistory, getConnections } from '../utils/textGenerator';
 import { archetypes } from '../data/archetypes';
-import CliffordTorus from './CliffordTorus';
+import ArchetypeCube from './ArchetypeCube';
 
-const colorRgb = {
-  '🔵': '#3b82f6', // Prime
-  '🟢': '#22c55e', // Sync
-  '🟡': '#eab308', // Scan
-  '🟣': '#a855f7'  // Core
+const C = {
+  ME: '#3b82f6', EAST: '#3b82f6', SPRING: '#3b82f6', TRUE: '#3b82f6',
+  WE: '#22c55e', SOUTH: '#22c55e', SUMMER: '#22c55e', GOOD: '#22c55e',
+  YOU: '#eab308', WEST: '#eab308', AUTUMN: '#eab308', BEAUTY: '#eab308',
+  THEY: '#a855f7', NORTH: '#a855f7', WINTER: '#a855f7', POWER: '#a855f7',
 };
 
-const ArchetypeModal = ({ archetype, onClose, onSelectArchetype }) => {
+const EMOJI_HEX = { '🔵': '#3b82f6', '🟢': '#22c55e', '🟡': '#eab308', '🟣': '#a855f7' };
+
+const UK = {
+  ME: 'Я', WE: 'Ми', YOU: 'Ти', THEY: 'Воно',
+  EAST: 'Схід', SOUTH: 'Південь', WEST: 'Захід', NORTH: 'Північ',
+  SPRING: 'Генеза', SUMMER: 'Повнота', AUTUMN: 'Рефлексія', WINTER: 'Нуль',
+  TRUE: 'Істина', GOOD: 'Благо', BEAUTY: 'Краса', POWER: 'Сила',
+};
+
+function getDominant(colorSeq, who) {
+  const chars = [...colorSeq];
+  const cnt = { '🔵': 0, '🟢': 0, '🟡': 0, '🟣': 0 };
+  chars.forEach(c => { if (cnt[c] !== undefined) cnt[c]++; });
+  const max = Math.max(...Object.values(cnt));
+  if (max >= 3) return EMOJI_HEX[Object.entries(cnt).find(([, v]) => v === max)[0]];
+  return C[who];
+}
+
+// Рендер тексту з **bold** і абзацами
+function RichText({ text }) {
+  return (
+    <>
+      {text.split('\n\n').map((para, i) => (
+        <p key={i} className={styles.para}>
+          {para.split(/\*\*(.+?)\*\*/g).map((chunk, j) =>
+            j % 2 === 1
+              ? <strong key={j} style={{ color: '#f1f5f9' }}>{chunk}</strong>
+              : chunk
+          )}
+        </p>
+      ))}
+    </>
+  );
+}
+
+// ── Компонент ─────────────────────────────────────────────────────────────────
+const ArchetypeModal = ({ archetype, onClose, onSelectArchetype, setFilters, setSearch }) => {
+  const [historyOpen, setHistoryOpen] = useState(false);
+
   if (!archetype) return null;
 
   const { who, where, when, why, dec, title, philosopher, colorSeq } = archetype;
-  const colorChars = [...colorSeq];
-  const description = generateDescription(archetype);
-  const keywords = generateKeywords(archetype);
-  const history = generateHistory(archetype);
+
+  const dominant      = getDominant(colorSeq, who);
+  const description   = generateDescription(archetype);
+  const keywords      = generateKeywords(archetype);
+  const history       = generateHistory(archetype);
   const { antipode, neighbors } = getConnections(archetype, archetypes);
 
-  const handleOverlayClick = (e) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
+  const handleOverlay = (e) => { if (e.target === e.currentTarget) onClose(); };
+
+  const handleTag = (kw) => {
+    if (setFilters) setFilters(f => ({ ...f, [kw.f]: kw.v }));
+    if (setSearch) setSearch('');
+    onClose();
+    setTimeout(() => {
+      document.getElementById('filter-bar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
   };
 
+  const axes = [
+    { axis: 'WHO',   val: who,   color: C[who] },
+    { axis: 'WHERE', val: where, color: C[where] },
+    { axis: 'WHEN',  val: when,  color: C[when] },
+    { axis: 'WHY',   val: why,   color: C[why] },
+  ];
+
   return (
-    <div className={styles.overlay} onClick={handleOverlayClick}>
+    <div className={styles.overlay} onClick={handleOverlay}>
       <div className={styles.modal}>
+        {/* Кольорова смуга зверху */}
+        <div className={styles.topAccent} style={{ background: `linear-gradient(90deg, ${dominant}, ${dominant}44)` }} />
+
         <button className={styles.closeBtn} onClick={onClose}>×</button>
-        
+
+        {/* ── Шапка ── */}
         <div className={styles.header}>
-          <div className={styles.meta}>
-            <span className={styles.code}>{who} · {where} · {when} · {why}</span>
-            <span className={styles.dec}>DEC {dec}</span>
+          {/* Осі + DEC */}
+          <div className={styles.metaRow}>
+            <div className={styles.axisBadges}>
+              {axes.map(({ axis, val, color }) => (
+                <span key={axis} className={styles.axisBadge}>
+                  <span className={styles.axisLabel}>{axis}</span>
+                  <span style={{ color, fontWeight: 700 }}>{val}</span>
+                  <span className={styles.axisUk}>{UK[val]}</span>
+                </span>
+              ))}
+            </div>
+            <span className={styles.dec}>#{dec}</span>
           </div>
+
           <h2 className={styles.title}>{title}</h2>
           <h3 className={styles.philosopher}>{philosopher}</h3>
-        </div>
 
-        <div className={styles.colorDisplay}>
-          {colorChars.map((ch, idx) => {
-            const hex = colorRgb[ch] || '#333';
-            return (
-              <div 
-                key={idx} 
-                className={styles.largeChip}
-                style={{ 
-                  backgroundColor: hex,
-                  boxShadow: `0 0 20px ${hex}80` 
-                }}
-              >
-                {ch}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className={styles.layout}>
-          <div className={styles.leftCol}>
-            <div className={styles.content}>
-              <p className={styles.description}>{description}</p>
-              
-              <div className={styles.historyBox}>
-                <span className={styles.sectionTitle}>⏳ Історична довідка</span>
-                <p>{history}</p>
-              </div>
-
-              <div className={styles.keywords}>
-                {keywords.map((kw, i) => (
-                  <span key={i} className={styles.tag}>#{kw.toLowerCase()}</span>
-                ))}
-              </div>
-            </div>
+          {/* 4-сегментна смуга кольорів */}
+          <div className={styles.colorStrip}>
+            {axes.map(({ color }) => (
+              <span key={color + Math.random()} style={{ background: color, opacity: 0.7 }} />
+            ))}
           </div>
+        </div>
 
-          <div className={styles.rightCol}>
-            <CliffordTorus 
-              activeArchetype={archetype} 
-              onSelectArchetype={onSelectArchetype} 
-            />
+        {/* ── Основний layout ── */}
+        <div className={styles.layout}>
 
-            <div className={styles.connections}>
-              <span className={styles.sectionTitle}>Топологічні зв'язки</span>
-              
-              {antipode && (
-                <div 
-                  className={styles.connCard + ' ' + styles.connAntipode} 
-                  onClick={() => onSelectArchetype(antipode)}
+          {/* Ліва колонка */}
+          <div className={styles.leftCol}>
+            <div className={styles.descBox}>
+              <RichText text={description} />
+            </div>
+
+            {/* Теги */}
+            <div className={styles.tags}>
+              {keywords.map((kw, i) => (
+                <button
+                  key={i}
+                  className={styles.tag}
+                  style={{ color: kw.color, borderColor: `${kw.color}50`, background: `${kw.color}10` }}
+                  onClick={() => handleTag(kw)}
+                  title={`Показати всі: ${kw.f.toUpperCase()} = ${kw.v}`}
                 >
-                  <div className={styles.connType}>Антипод</div>
-                  <div className={styles.connTitle}>{antipode.title}</div>
+                  #{kw.label.toLowerCase()}
+                </button>
+              ))}
+            </div>
+
+            {/* Акордеон: Історична довідка */}
+            <div className={styles.accordion}>
+              <button className={styles.accordionBtn} onClick={() => setHistoryOpen(o => !o)}>
+                <span>⏳ Історична довідка</span>
+                <span className={styles.chevron}>{historyOpen ? '▲' : '▼'}</span>
+              </button>
+              {historyOpen && (
+                <div className={styles.accordionBody}>
+                  <RichText text={history} />
                 </div>
               )}
-              
-              <div className={styles.neighborsList}>
-                <div className={styles.connType} style={{marginBottom: '0.5rem'}}>Сусіди</div>
-                {neighbors.map(n => (
-                  <div 
-                    key={n.id} 
-                    className={styles.connCard}
-                    onClick={() => onSelectArchetype(n)}
-                  >
-                    <div className={styles.connTitle}>{n.title}</div>
-                  </div>
-                ))}
-              </div>
+            </div>
+          </div>
+
+          {/* Права колонка */}
+          <div className={styles.rightCol}>
+            {/* 3D куб */}
+            <ArchetypeCube archetype={archetype} />
+
+            {/* Зв'язки */}
+            <div className={styles.connections}>
+              <div className={styles.connTitle}>Топологічні зв'язки</div>
+
+              {antipode && (
+                <div
+                  className={`${styles.connCard} ${styles.connAntipode}`}
+                  style={{ borderLeftColor: dominant }}
+                  onClick={() => onSelectArchetype(antipode)}
+                >
+                  <div className={styles.connRole}>Антипод · 4 відмінності</div>
+                  <div className={styles.connName}>{antipode.title}</div>
+                  <div className={styles.connPhil}>{antipode.philosopher}</div>
+                </div>
+              )}
+
+              {neighbors.length > 0 && (
+                <>
+                  <div className={styles.connRole} style={{ marginTop: '0.8rem', marginBottom: '0.4rem' }}>Сусіди · 1 відмінність</div>
+                  {neighbors.map(n => (
+                    <div key={n.id} className={styles.connCard} onClick={() => onSelectArchetype(n)}>
+                      <div className={styles.connName}>{n.title}</div>
+                      <div className={styles.connPhil}>{n.philosopher}</div>
+                    </div>
+                  ))}
+                </>
+              )}
             </div>
           </div>
         </div>
-
       </div>
     </div>
   );
