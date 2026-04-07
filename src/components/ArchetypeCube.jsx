@@ -1,25 +1,8 @@
 import React, { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Edges } from '@react-three/drei';
-
-// ── Кольорова система (єдина для всього проєкту) ──────────────────────────────
-const C = {
-  ME: '#3b82f6', EAST: '#3b82f6', SPRING: '#3b82f6', TRUE: '#3b82f6',
-  WE: '#22c55e', SOUTH: '#22c55e', SUMMER: '#22c55e', GOOD: '#22c55e',
-  YOU: '#eab308', WEST: '#eab308', AUTUMN: '#eab308', BEAUTY: '#eab308',
-  THEY: '#a855f7', NORTH: '#a855f7', WINTER: '#a855f7', POWER: '#a855f7',
-};
-
-const EMOJI_HEX = { '🔵': '#3b82f6', '🟢': '#22c55e', '🟡': '#eab308', '🟣': '#a855f7' };
-
-function getDominant(colorSeq, who) {
-  const chars = [...colorSeq];
-  const cnt = { '🔵': 0, '🟢': 0, '🟡': 0, '🟣': 0 };
-  chars.forEach(c => { if (cnt[c] !== undefined) cnt[c]++; });
-  const max = Math.max(...Object.values(cnt));
-  if (max >= 3) return EMOJI_HEX[Object.entries(cnt).find(([, v]) => v === max)[0]];
-  return C[who];
-}
+import { C, UK } from '../constants/colors';
+import { getDominantColor, isPure } from '../utils/colorUtils';
 
 // ── Куб із забарвленими гранями за осями ──────────────────────────────────────
 // Three.js BoxGeometry face order: +x, -x, +y, -y, +z, -z
@@ -91,13 +74,7 @@ function PulseRing({ color }) {
   );
 }
 
-// ── Підписи під канвасом ───────────────────────────────────────────────────────
-const UK = {
-  ME: 'Я', WE: 'Ми', YOU: 'Ти', THEY: 'Воно',
-  EAST: 'Схід', SOUTH: 'Південь', WEST: 'Захід', NORTH: 'Північ',
-  SPRING: 'Генеза', SUMMER: 'Повнота', AUTUMN: 'Рефлексія', WINTER: 'Нуль',
-  TRUE: 'Істина', GOOD: 'Благо', BEAUTY: 'Краса', POWER: 'Сила',
-};
+// ── Підписи під канвасом ──────────────────────────────────────────────────────
 
 const AXIS_LABELS = [
   { key: 'who',   axis: 'WHO'   },
@@ -110,13 +87,8 @@ const AXIS_LABELS = [
 export default function ArchetypeCube({ archetype }) {
   const { who, where, when, why, colorSeq } = archetype;
 
-  const dominant = useMemo(() => getDominant(colorSeq, who), [colorSeq, who]);
-
-  // pure = всі 4 емодзі однакові
-  const isPure = useMemo(() => {
-    const chars = [...colorSeq];
-    return chars.length === 4 && chars.every(x => x === chars[0]);
-  }, [colorSeq]);
+  const dominant = useMemo(() => getDominantColor(colorSeq, who), [colorSeq, who]);
+  const pure     = useMemo(() => isPure(colorSeq), [colorSeq]);
 
   return (
     <div style={{ borderRadius: 14, overflow: 'hidden', background: 'rgba(5,5,15,0.6)', border: '1px solid rgba(255,255,255,0.07)' }}>
@@ -134,7 +106,7 @@ export default function ArchetypeCube({ archetype }) {
 
         <AxisCube who={who} where={where} when={when} why={why} />
 
-        {isPure && <PulseRing color={dominant} />}
+        {pure && <PulseRing color={dominant} />}
 
         <OrbitControls
           enableZoom={false}

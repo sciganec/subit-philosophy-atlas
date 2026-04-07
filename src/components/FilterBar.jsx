@@ -1,12 +1,6 @@
 import React from 'react';
 import styles from './FilterBar.module.css';
-
-const AXIS_COLOR = {
-  ME: '#3b82f6', WE: '#22c55e', YOU: '#eab308', THEY: '#a855f7',
-  EAST: '#3b82f6', SOUTH: '#22c55e', WEST: '#eab308', NORTH: '#a855f7',
-  SPRING: '#3b82f6', SUMMER: '#22c55e', AUTUMN: '#eab308', WINTER: '#a855f7',
-  TRUE: '#3b82f6', GOOD: '#22c55e', BEAUTY: '#eab308', POWER: '#a855f7',
-};
+import { C as AXIS_COLOR } from '../constants/colors';
 
 const FILTER_OPTIONS = {
   who: [

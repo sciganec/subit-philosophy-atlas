@@ -2,26 +2,11 @@ import { useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera, Html, Line } from '@react-three/drei';
 import { archetypes } from '../data/archetypes';
+import { C, UK, EMOJI_HEX } from '../constants/colors';
+import { getDominantColor as _getDominantColor, isPure } from '../utils/colorUtils';
 
-// ── Unified color system: same hex for each of the 4 modes ────────────────────
-// PRIME 🔵 = ME / EAST / SPRING / TRUE
-// SYNC  🟢 = WE / SOUTH / SUMMER / GOOD
-// SCAN  🟡 = YOU / WEST / AUTUMN / BEAUTY
-// CORE  🟣 = THEY / NORTH / WINTER / POWER
-const C = {
-  ME: '#3b82f6', EAST: '#3b82f6', SPRING: '#3b82f6', TRUE: '#3b82f6',
-  WE: '#22c55e', SOUTH: '#22c55e', SUMMER: '#22c55e', GOOD: '#22c55e',
-  YOU: '#eab308', WEST: '#eab308', AUTUMN: '#eab308', BEAUTY: '#eab308',
-  THEY: '#a855f7', NORTH: '#a855f7', WINTER: '#a855f7', POWER: '#a855f7',
-};
-const EMOJI_HEX  = { '🔵': '#3b82f6', '🟢': '#22c55e', '🟡': '#eab308', '🟣': '#a855f7' };
+// Назви режимів для чистих вузлів
 const EMOJI_NAME = { '🔵': 'PRIME', '🟢': 'SYNC', '🟡': 'SCAN', '🟣': 'CORE' };
-const UK = {
-  ME:'Я', WE:'Ми', YOU:'Ти', THEY:'Воно',
-  EAST:'Схід', SOUTH:'Південь', WEST:'Захід', NORTH:'Північ',
-  SPRING:'Генеза', SUMMER:'Повнота', AUTUMN:'Рефлексія', WINTER:'Нуль',
-  TRUE:'Істина', GOOD:'Благо', BEAUTY:'Краса', POWER:'Сила',
-};
 
 // ── Bit-ordered positions on the ring ─────────────────────────────────────────
 // Matches the dec formula: same bit weights for WHERE/WHEN/WHY
@@ -38,18 +23,7 @@ function getPosition(state, r = 4) {
 
 // ── Node color: dominant if 3+ same emoji, else WHO color ─────────────────────
 function getDominantColor(state) {
-  const chars = [...state.colorSeq];
-  const cnt = { '🔵': 0, '🟢': 0, '🟡': 0, '🟣': 0 };
-  chars.forEach(c => { if (cnt[c] !== undefined) cnt[c]++; });
-  const max = Math.max(...Object.values(cnt));
-  if (max >= 3) return EMOJI_HEX[Object.entries(cnt).find(([, v]) => v === max)[0]];
-  return C[state.who];
-}
-
-// Pure node = all 4 axes same color (the 4 canonical modes)
-function isPure(colorSeq) {
-  const c = [...colorSeq];
-  return c.length === 4 && c.every(x => x === c[0]);
+  return _getDominantColor(state.colorSeq, state.who);
 }
 
 // ── Hopf ring rotations ───────────────────────────────────────────────────────

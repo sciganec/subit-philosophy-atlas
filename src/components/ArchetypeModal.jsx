@@ -3,31 +3,8 @@ import styles from './ArchetypeModal.module.css';
 import { generateDescription, generateKeywords, generateHistory, getConnections } from '../utils/textGenerator';
 import { archetypes } from '../data/archetypes';
 import ArchetypeCube from './ArchetypeCube';
-
-const C = {
-  ME: '#3b82f6', EAST: '#3b82f6', SPRING: '#3b82f6', TRUE: '#3b82f6',
-  WE: '#22c55e', SOUTH: '#22c55e', SUMMER: '#22c55e', GOOD: '#22c55e',
-  YOU: '#eab308', WEST: '#eab308', AUTUMN: '#eab308', BEAUTY: '#eab308',
-  THEY: '#a855f7', NORTH: '#a855f7', WINTER: '#a855f7', POWER: '#a855f7',
-};
-
-const EMOJI_HEX = { '🔵': '#3b82f6', '🟢': '#22c55e', '🟡': '#eab308', '🟣': '#a855f7' };
-
-const UK = {
-  ME: 'Я', WE: 'Ми', YOU: 'Ти', THEY: 'Воно',
-  EAST: 'Схід', SOUTH: 'Південь', WEST: 'Захід', NORTH: 'Північ',
-  SPRING: 'Генеза', SUMMER: 'Повнота', AUTUMN: 'Рефлексія', WINTER: 'Нуль',
-  TRUE: 'Істина', GOOD: 'Благо', BEAUTY: 'Краса', POWER: 'Сила',
-};
-
-function getDominant(colorSeq, who) {
-  const chars = [...colorSeq];
-  const cnt = { '🔵': 0, '🟢': 0, '🟡': 0, '🟣': 0 };
-  chars.forEach(c => { if (cnt[c] !== undefined) cnt[c]++; });
-  const max = Math.max(...Object.values(cnt));
-  if (max >= 3) return EMOJI_HEX[Object.entries(cnt).find(([, v]) => v === max)[0]];
-  return C[who];
-}
+import { C, UK } from '../constants/colors';
+import { getDominantColor } from '../utils/colorUtils';
 
 // Рендер тексту з **bold** і абзацами
 function RichText({ text }) {
@@ -54,7 +31,7 @@ const ArchetypeModal = ({ archetype, onClose, onSelectArchetype, setFilters, set
 
   const { who, where, when, why, dec, title, philosopher, colorSeq } = archetype;
 
-  const dominant      = getDominant(colorSeq, who);
+  const dominant      = getDominantColor(colorSeq, who);
   const description   = generateDescription(archetype);
   const keywords      = generateKeywords(archetype);
   const history       = generateHistory(archetype);
@@ -107,8 +84,8 @@ const ArchetypeModal = ({ archetype, onClose, onSelectArchetype, setFilters, set
 
           {/* 4-сегментна смуга кольорів */}
           <div className={styles.colorStrip}>
-            {axes.map(({ color }) => (
-              <span key={color + Math.random()} style={{ background: color, opacity: 0.7 }} />
+            {axes.map(({ axis, color }) => (
+              <span key={axis} style={{ background: color, opacity: 0.7 }} />
             ))}
           </div>
         </div>
@@ -122,7 +99,10 @@ const ArchetypeModal = ({ archetype, onClose, onSelectArchetype, setFilters, set
               <RichText text={description} />
             </div>
 
-            {/* Теги */}
+            {/* Теги-фільтри */}
+            <div style={{ fontSize: '0.68rem', color: '#4b5563', letterSpacing: '0.6px', textTransform: 'uppercase', marginBottom: '0.4rem' }}>
+              ⬡ натисніть тег — відфільтрує атлас
+            </div>
             <div className={styles.tags}>
               {keywords.map((kw, i) => (
                 <button
@@ -130,7 +110,7 @@ const ArchetypeModal = ({ archetype, onClose, onSelectArchetype, setFilters, set
                   className={styles.tag}
                   style={{ color: kw.color, borderColor: `${kw.color}50`, background: `${kw.color}10` }}
                   onClick={() => handleTag(kw)}
-                  title={`Показати всі: ${kw.f.toUpperCase()} = ${kw.v}`}
+                  title={`Показати всі архетипи: ${UK[kw.v] ?? kw.v}`}
                 >
                   #{kw.label.toLowerCase()}
                 </button>

@@ -90,11 +90,9 @@ const CardGrid = ({ archetypes, onSelectArchetype, groupBy, geoFilter, setGeoFil
       if (!eraMap[key]) eraMap[key] = [];
       eraMap[key].push(a);
     }
-    const eraKeys = Object.keys(eraMap).sort((a, b) => {
-      const [wa, wna] = a.split('-');
-      const [wb, wnb] = b.split('-');
-      return (HISTORICAL_ERAS[a]?.year ?? 0) - (HISTORICAL_ERAS[b]?.year ?? 0);
-    });
+    const eraKeys = Object.keys(eraMap).sort((a, b) =>
+      (HISTORICAL_ERAS[a]?.year ?? 0) - (HISTORICAL_ERAS[b]?.year ?? 0)
+    );
 
     return (
       <div>

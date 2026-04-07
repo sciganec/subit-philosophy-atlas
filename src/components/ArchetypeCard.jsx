@@ -1,28 +1,12 @@
 import React from 'react';
 import styles from './ArchetypeCard.module.css';
-
-const C = {
-  ME: '#3b82f6', EAST: '#3b82f6', SPRING: '#3b82f6', TRUE: '#3b82f6',
-  WE: '#22c55e', SOUTH: '#22c55e', SUMMER: '#22c55e', GOOD: '#22c55e',
-  YOU: '#eab308', WEST: '#eab308', AUTUMN: '#eab308', BEAUTY: '#eab308',
-  THEY: '#a855f7', NORTH: '#a855f7', WINTER: '#a855f7', POWER: '#a855f7',
-};
-
-const EMOJI_HEX = { '🔵': '#3b82f6', '🟢': '#22c55e', '🟡': '#eab308', '🟣': '#a855f7' };
-
-function dominant(colorSeq, who) {
-  const chars = [...colorSeq];
-  const cnt = { '🔵': 0, '🟢': 0, '🟡': 0, '🟣': 0 };
-  chars.forEach(c => { if (cnt[c] !== undefined) cnt[c]++; });
-  const max = Math.max(...Object.values(cnt));
-  if (max >= 3) return EMOJI_HEX[Object.entries(cnt).find(([, v]) => v === max)[0]];
-  return C[who];
-}
+import { C } from '../constants/colors';
+import { getDominantColor } from '../utils/colorUtils';
 
 const ArchetypeCard = ({ archetype, onClick }) => {
   const { who, where, when, why, title, philosopher, colorSeq } = archetype;
 
-  const domColor  = dominant(colorSeq, who);
+  const domColor  = getDominantColor(colorSeq, who);
   const axisTerms = [
     { val: who,   color: C[who]   },
     { val: where, color: C[where] },

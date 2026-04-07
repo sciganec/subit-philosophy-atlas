@@ -6,10 +6,7 @@ import CardGrid from './components/CardGrid';
 import ArchetypeModal from './components/ArchetypeModal';
 import CliffordView from './components/CliffordView';
 import styles from './App.module.css';
-
-const AXIS_COLOR = {
-  ME: '#3b82f6', WE: '#22c55e', YOU: '#eab308', THEY: '#a855f7',
-};
+import { C } from './constants/colors';
 
 function App() {
   const archetypes = useMemo(() => {
@@ -82,13 +79,13 @@ function App() {
               key={key}
               className={styles.legendChip}
               style={{
-                borderColor: filters.who === key ? AXIS_COLOR[key] : 'rgba(255,255,255,0.1)',
-                background: filters.who === key ? `${AXIS_COLOR[key]}22` : 'transparent',
-                color: AXIS_COLOR[key],
+                borderColor: filters.who === key ? C[key] : 'rgba(255,255,255,0.1)',
+                background: filters.who === key ? `${C[key]}22` : 'transparent',
+                color: C[key],
               }}
               onClick={() => setFilters(f => ({ ...f, who: f.who === key ? 'all' : key }))}
             >
-              <span className={styles.legendDot} style={{ background: AXIS_COLOR[key] }} />
+              <span className={styles.legendDot} style={{ background: C[key] }} />
               <span style={{ color: '#fff', fontWeight: 700 }}>{uk}</span>
               <span style={{ color: '#6b7280', fontSize: '0.75rem' }}>{label}</span>
             </button>
